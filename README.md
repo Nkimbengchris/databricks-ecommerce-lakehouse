@@ -6,6 +6,20 @@
 
 [PySpark pipeline](catalog.py) · [Databricks notebook](Ecomm_big_data.ipynb) · [Input CSV](ecommerce_dataset.csv)
 
+## How the catalog check works
+
+```mermaid
+flowchart TD
+  A["PySpark reads CSV and casts column types"] --> B{"Valid identifiers and numeric ranges?"}
+  B -->|Yes| C["Keep valid rows including zero stock"]
+  B -->|No| D["Separate rejected observations"]
+  C --> E["Count observations and zeroes by category"]
+  E --> F["Check group totals and input counts"]
+  D -->|Reject count| F
+```
+
+The [local PySpark job](catalog.py) checks that valid and rejected rows account for the input and that category totals match the valid rows. The [Databricks notebook](Ecomm_big_data.ipynb) can also write Delta tables when explicitly enabled.
+
 ## What changed when zero stock was kept?
 
 The original positive-stock filter removed all 199 observations that matter for this question. The revised rule accepts zero, rejects negative stock and reconciles the category report to its input.
