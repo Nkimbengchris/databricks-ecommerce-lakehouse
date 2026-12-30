@@ -11,11 +11,11 @@
   <connection class='federated'>
     <named-connections>
       <named-connection
-          caption='adb-3529977200421214.14.azuredatabricks.net'
+          caption='your-workspace.azuredatabricks.net'
           name='databricks.fK7QJSpjmjwSPXtJewNQhRYzAVTL'>
         <connection
             authentication='oauth'
-            instanceurl='https://adb-3529977200421214.14.azuredatabricks.net/oidc'
+            instanceurl='https://your-workspace.azuredatabricks.net/oidc'
             server-oauth='server-custom'
             username=''
 
@@ -23,12 +23,12 @@
             class='databricks'
             odbc-connect-string-extras=''
             one-time-sql=''
-            _.fcp.DatabricksCatalog.false...dbname='sql/protocolv1/o/3529977200421214/1219-172904-zirtmbvs'
+            _.fcp.DatabricksCatalog.false...dbname='sql/protocolv1/o/WORKSPACE_ID/CLUSTER_ID'
             _.fcp.DatabricksCatalog.true...dbname=''
-            _.fcp.DatabricksCatalog.true...v-http-path='sql/protocolv1/o/3529977200421214/1219-172904-zirtmbvs'
+            _.fcp.DatabricksCatalog.true...v-http-path='sql/protocolv1/o/WORKSPACE_ID/CLUSTER_ID'
             schema=''
             tableName=''
-            server='adb-3529977200421214.14.azuredatabricks.net'>
+            server='your-workspace.azuredatabricks.net'>
           <connection-customization class='databricks' enabled='false' version='21.3'>
             <vendor name='databricks' />
             <driver name='databricks' />

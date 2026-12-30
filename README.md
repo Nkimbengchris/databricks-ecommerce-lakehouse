@@ -1,32 +1,45 @@
-# Databricks E-Commerce Lakehouse
+# E-commerce catalog health on Spark
 
-E-commerce analytics on Databricks: raw transactional data cleaned and modelled through medallion layers into gold tables that support machine-learning features and Tableau dashboards. One platform, one governed path from raw events to decisions.
+**Should a retailer use this export to forecast sales?** The file contains prices and stock observations, with no order IDs, quantities sold or event dates. It can show where zero stock appears in the sample. Estimating demand would require a dated order history and a reliable product key.
 
-**Stack:** Databricks · PySpark · SQL · Python · Tableau
-**Pattern:** Medallion — Bronze (raw) → Silver (cleaned, conformed) → Gold (analytics + ML ready)
+[PySpark pipeline](catalog.py) · [Databricks notebook](Ecomm_big_data.ipynb) · [Input CSV](ecommerce_dataset.csv)
 
-```mermaid
-flowchart LR
-    A[E-commerce transactions] --> B[(Bronze<br/>landed as-is)]
-    B -->|PySpark cleaning<br/>dedupe + conform| C[(Silver)]
-    C -->|model + aggregate| D[(Gold<br/>reporting + ML features)]
-    D --> E[ML models]
-    D --> F[Tableau dashboards]
+## What changed when zero stock was kept?
+
+The original positive-stock filter removed all 199 observations that matter for this question. The revised rule accepts zero, rejects negative stock and reconciles the category report to its input.
+
+| Category | Observations | Zero stock | Share |
+|---|---:|---:|---:|
+| Electronics | 19,963 | 48 | 0.240% |
+| Books | 20,129 | 46 | 0.229% |
+| Apparel | 20,067 | 37 | 0.184% |
+| Footwear | 20,103 | 36 | 0.179% |
+| Home Appliances | 19,737 | 32 | 0.162% |
+| **Total** | **99,999** | **199** | **0.199%** |
+
+The CSV has 9,000 distinct product IDs. IDs repeat across categories. A row represents one observation, and the percentages describe this file only. They cannot establish stockout duration or lost sales.
+
+## Would I use these models?
+
+I would keep the baseline. A product-ID hash split placed 79,598 rows in training and 20,401 in evaluation. No identifier appears on both sides. Price, discount and tax rate were the only inputs.
+
+| Task | Baseline | Model | What I would do |
+|---|---:|---:|---|
+| Stock level, RMSE in units | Mean 145.066 | Linear regression 145.060 | Collect historical inventory movements before retraining. |
+| Popularity index ≥ 50, accuracy | Majority 49.80% | Logistic regression 50.18% | Check label quality and collect behavior data. |
+
+Both gains are small on this single split. There is no time axis for a forward test. The location clustering exercise is exploratory and uses only 15 aggregates.
+
+## Reproduce locally
+
+With Python 3.12 and Java 17, run from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python catalog.py           # category report and reconciliation
+python catalog.py --models  # also run the baselines and clustering
 ```
 
-## What this covers
+## Databricks and Tableau
 
-- **Data cleaning and transformation with PySpark** on Databricks — deduplication, type conformance, and standardisation between bronze and silver.
-- **Medallion separation of concerns** — raw data is preserved untouched; every cleaning decision is explicit and repeatable in the silver layer; gold holds only analytics-ready tables.
-- **Exploratory analysis and ML modelling** in notebooks on top of the curated layer, so features and dashboards read the same governed tables.
-- **Tableau dashboards** built on gold, keeping metric definitions in the lakehouse rather than in the BI tool.
-
-## Repository contents
-
-- `Ecomm_big_data.ipynb` — the Databricks notebook: ingestion, medallion transformations, EDA, and ML modelling.
-- `ecommerce_dataset.csv` — the source transactional dataset.
-- `big_data - Databricks.pdf` — project report and findings.
-
-## Status
-
-Portfolio project. Planned hardening: move pipeline code out of notebooks into versioned modules, add automated data-quality tests, and run CI on every change — the same standards I apply to production platforms.
+Open the notebook alongside the Python module in a Git folder, point the source at your volume and select a sandbox schema. The default run reads only. Set `publish_delta` to true to create four new Delta tables. For Tableau, connect to `catalog_category_health` using your own workspace. The connection template needs your host and compute path. The original PDF is an archival export and uses superseded metric labels.
