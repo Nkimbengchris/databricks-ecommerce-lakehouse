@@ -1,5 +1,7 @@
 # E-commerce catalog health on Spark
 
+[![Run checks](https://github.com/Nkimbengchris/databricks-ecommerce-lakehouse/actions/workflows/catalog.yml/badge.svg)](https://github.com/Nkimbengchris/databricks-ecommerce-lakehouse/actions/workflows/catalog.yml)
+
 **Should a retailer use this export to forecast sales?** The file contains prices and stock observations, with no order IDs, quantities sold or event dates. It can show where zero stock appears in the sample. Estimating demand would require a dated order history and a reliable product key.
 
 [PySpark pipeline](catalog.py) · [Databricks notebook](Ecomm_big_data.ipynb) · [Input CSV](ecommerce_dataset.csv)
